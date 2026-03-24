@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>flajuss // until the sun rise up</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Smooth Scrolling -->
+    <script src="https://unpkg.com/lenis@latest/dist/lenis.min.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #080809; 
+            --text-main: #EAE9F5; 
+            --text-muted: #888888;
+            --accent: #FFFFFF; 
+            --font-main: 'Outfit', sans-serif;
+            --font-tech: 'Space Mono', monospace;
+            
+            /* Apple Liquid Glass Effect */
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: 1px solid rgba(255, 255, 255, 0.06);
+            --glass-blur: blur(24px) saturate(180%);
+            --radius-lg: 28px;
+            --radius-md: 16px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body {
+            -ms-overflow-style: none; 
+            scrollbar-width: none; 
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            line-height: 1.6;
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar { display: none; }
+
+        /* WIDEO TŁO - NAPRAWIONE WARSTWY (Z-INDEX) */
+        .video-bg {
+            position: fixed; 
+            top: 0; left: 0; 
+            width: 100vw; height: 100vh;
+            object-fit: cover; 
+            z-index: 0; /* Musi być na 0, żeby nie schować się za tłem body */
+            filter: grayscale(100%) contrast(1.1) blur(6px);
+            opacity: 0.25; 
+            pointer-events: none; 
+        }
+        
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: linear-gradient(to bottom, rgba(8,8,9,0.3) 0%, rgba(8,8,9,0.95) 100%);
+            z-index: 1; /* Warstwa nad wideo */
+            pointer-events: none;
+        }
+
+        /* ULEPSZONY, RUCHOMY NOISE */
+        body::after {
+            content: ""; position: fixed; top: -100%; left: -100%; width: 300%; height: 300%;
+            background-image: url('data:image/svg+xml,%3Csvg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noise"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noise)"/%3E%3C/svg%3E');
+            opacity: 0.035; pointer-events: none; 
+            z-index: 2; /* Warstwa nad gradientem, pod kontentem */
+            animation: grain 6s steps(10) infinite;
+        }
+        
+        @keyframes grain {
+            0%, 100% { transform: translate(0, 0); }
+            10% { transform: translate(-5%, -10%); }
+            20% { transform: translate(-15%, 5%); }
+            30% { transform: translate(7%, -25%); }
+            40% { transform: translate(-5%, 25%); }
+            50% { transform: translate(-15%, 10%); }
+            60% { transform: translate(15%, 0%); }
+            70% { transform: translate(0%, 15%); }
+            80% { transform: translate(3%, 35%); }
+            90% { transform: translate(-10%, 10%); }
+        }
+
+        ::selection { background: var(--text-main); color: var(--bg-color); }
+
+        /* PRELOADER */
+        #preloader {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background-color: var(--bg-color); z-index: 999999;
+            display: flex; justify-content: center; align-items: center;
+            transition: opacity 0.4s ease;
+        }
+        .preloader-text { font-family: var(--font-tech); color: var(--accent); font-size: 0.9rem; letter-spacing: 2px; }
+
+        /* LIQUID GLASS */
+        .liquid-glass {
+            background: var(--glass-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+            border: var(--glass-border); border-radius: var(--radius-lg); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        /* CUSTOM CONTEXT MENU */
+        .custom-context-menu {
+            position: fixed; padding: 8px 0; min-width: 180px; z-index: 1000000;
+            visibility: hidden; opacity: 0; transform: scale(0.95);
+            transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
+            border-radius: var(--radius-md); 
+        }
+        .custom-context-menu.show { visibility: visible; opacity: 1; transform: scale(1); }
+        .custom-context-menu a { display: block; padding: 10px 22px; color: var(--text-muted); text-decoration: none; font-size: 0.9rem; transition: all 0.2s; lowercase; }
+        .custom-context-menu a:hover { color: var(--accent); background: rgba(255, 255, 255, 0.04); padding-left: 28px; }
+        .menu-divider { height: 1px; background: rgba(255, 255, 255, 0.06); margin: 4px 0; }
+
+        /* CUSTOM CURSOR */
+        @media (pointer: fine) {
+            body, a, button, .snappy { cursor: none !important; }
+            .custom-cursor {
+                position: fixed; top: 0; left: 0; pointer-events: none; z-index: 100000;
+                display: flex; justify-content: center; align-items: center;
+                transition: width 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), height 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            }
+            .custom-cursor::before {
+                content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+                border: 1px solid var(--accent); background: transparent; border-radius: 50%; transition: all 0.3s ease;
+            }
+            .cursor-corner { position: absolute; width: 6px; height: 6px; border: 2px solid var(--accent); opacity: 0; transition: opacity 0.2s; }
+            .cursor-corner.tl { top: -3px; left: -3px; border-right: none; border-bottom: none; }
+            .cursor-corner.tr { top: -3px; right: -3px; border-left: none; border-bottom: none; }
+            .cursor-corner.bl { bottom: -3px; left: -3px; border-right: none; border-top: none; }
+            .cursor-corner.br { bottom: -3px; right: -3px; border-left: none; border-top: none; }
+            .custom-cursor.cursor-snappy::before { opacity: 0; transform: scale(0.5); }
+            .custom-cursor.cursor-snappy .cursor-corner { opacity: 1; }
+            .custom-cursor.cursor-snappy { background: rgba(255, 255, 255, 0.05); border-radius: var(--radius-md); }
+        }
+
+        /* NAVBAR */
+        .nav-wrapper { position: fixed; top: 25px; left: 50%; transform: translateX(-50%); z-index: 100; }
+        .hud-nav { display: flex; align-items: center; padding: 12px 30px; border-radius: 50px; }
+        .hud-nav a { color: var(--text-muted); text-decoration: none; transition: color 0.3s; font-size: 0.9rem; lowercase; white-space: nowrap; }
+        .hud-nav a:hover { color: var(--accent); }
+
+        /* ALBUM LAYOUT (2 Kolumny) */
+        .album-container {
+            max-width: 1300px; margin: 0 auto; padding: 140px 5vw 100px;
+            display: grid; grid-template-columns: 1fr 1.2fr; gap: 80px; align-items: start;
+            position: relative; z-index: 10; /* Gwarantuje, że główny content jest zawsze nad wideo */
+        }
+
+        /* LEWA STRONA: OKŁADKA */
+        .album-visuals { position: sticky; top: 140px; }
+        .album-cover {
+            width: 100%; height: auto; border-radius: var(--radius-md);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: transform 0.5s ease;
+        }
+        .album-visuals:hover .album-cover { transform: scale(1.02); }
+
+        /* PRAWA STRONA: TYTUŁ I TREŚĆ */
+        .album-details { display: flex; flex-direction: column; gap: 40px; }
+        
+        .album-header { padding: 40px; }
+        .album-title { font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 700; line-height: 1; lowercase; letter-spacing: -1px; margin-bottom: 15px; }
+        .album-subtitle { font-family: var(--font-tech); color: var(--text-muted); font-size: 0.85rem; letter-spacing: 2px; lowercase; }
+
+        .manifesto { padding: 40px; font-size: 1.15rem; line-height: 1.7; font-weight: 300; color: #b0b0b0; }
+        .manifesto p { margin-bottom: 25px; }
+        .manifesto p:last-child { margin-bottom: 0; }
+        
+        .hover-word { transition: color 0.2s ease, text-shadow 0.2s ease; display: inline-block; }
+        .hover-word:hover { color: var(--accent); text-shadow: 0 0 12px rgba(255,255,255,0.4); }
+
+        /* ARCHIVE DEMOS */
+        .demos-section { padding: 40px; width: 100%; box-sizing: border-box; }
+        .demos-section h3 { font-family: var(--font-tech); font-size: 1rem; margin-bottom: 25px; lowercase; color: var(--text-muted); }
+        
+        .track { 
+            display: flex; align-items: center; justify-content: space-between; 
+            padding: 20px 0; border-bottom: 1px solid rgba(255,255,255,0.05); 
+            width: 100%; box-sizing: border-box; 
+        }
+        .track:first-of-type { border-top: 1px solid rgba(255,255,255,0.05); }
+        .track:last-of-type { border-bottom: none; padding-bottom: 0; }
+        
+        .track-info { 
+            display: flex; flex-direction: column; gap: 5px; 
+            flex-grow: 1; 
+            text-align: left;
+            padding-right: 20px;
+        }
+        .track-name { font-weight: 600; font-size: 1.1rem; lowercase; }
+        .track-tag { font-family: var(--font-tech); font-size: 0.75rem; color: #666; lowercase; }
+        
+        .play-btn {
+            flex-shrink: 0; 
+            width: 45px; height: 45px; border: 1px solid rgba(255,255,255,0.2); border-radius: 50%;
+            display: flex; justify-content: center; align-items: center; cursor: pointer;
+            transition: all 0.3s; background: transparent; color: var(--text-main);
+        }
+        .play-btn:hover { background: var(--text-main); color: var(--bg-color); transform: scale(1.05); }
+        
+        .icon-play { width: 14px; height: 14px; fill: currentColor; margin-left: 3px; }
+        .icon-pause { width: 14px; height: 14px; fill: currentColor; }
+
+        /* ANIMACJE */
+        .reveal { opacity: 0; transform: translateY(30px); transition: 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        @media(max-width: 960px) {
+            .album-container { grid-template-columns: 1fr; gap: 40px; padding-top: 120px; }
+            .album-visuals { position: relative; top: 0; max-width: 500px; margin: 0 auto; }
+            .album-header, .manifesto, .demos-section { padding: 30px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- WIDEO TŁO Z ATRYBUTAMI DLA TELEFONÓW -->
+    <video autoplay loop muted playsinline class="video-bg">
+        <source src="trailer.mp4" type="video/mp4">
+    </video>
+    <div class="overlay"></div>
+
+    <!-- PRELOADER -->
+    <div id="preloader">
+        <div class="preloader-text" id="preloader-text">accessing archives...</div>
+    </div>
+
+    <!-- CUSTOM CURSOR -->
+    <div id="custom-cursor" class="custom-cursor cursor-default">
+        <div class="cursor-corner tl"></div><div class="cursor-corner tr"></div>
+        <div class="cursor-corner bl"></div><div class="cursor-corner br"></div>
+        <div class="cursor-label"></div>
+    </div>
+
+    <!-- CUSTOM CONTEXT MENU -->
+    <div id="custom-context-menu" class="custom-context-menu liquid-glass">
+        <a href="https://instagram.com/flajuss" target="_blank" class="snappy">instagram</a>
+        <a href="https://soundcloud.com/flajuss" target="_blank" class="snappy">soundcloud</a>
+        <a href="#" target="_blank" class="snappy">spotify</a>
+        <a href="#" target="_blank" class="snappy">tiktok</a>
+        <div class="menu-divider"></div>
+        <a href="mailto:flajuss.contact@gmail.com" class="snappy">contact</a>
+    </div>
+
+    <!-- NAVBAR -->
+    <div class="nav-wrapper">
+        <nav class="hud-nav liquid-glass">
+            <a href="index.html" class="snappy">← return to hub</a>
+        </nav>
+    </div>
+
+    <main class="album-container">
+        
+        <!-- LEWA KOLUMNA: OKŁADKA -->
+        <div class="album-visuals reveal">
+            <img src="zdj-5.png" alt="until the sun rise up cover" class="album-cover snappy">
+        </div>
+
+        <!-- PRAWA KOLUMNA: TREŚĆ -->
+        <div class="album-details">
+            
+            <div class="album-header liquid-glass reveal">
+                <h1 class="album-title">until the sun rise up</h1>
+                <div class="album-subtitle">confidential concept folder // 2026</div>
+            </div>
+
+            <div class="manifesto liquid-glass reveal" id="manifesto-text">
+                <p>tak to prawda w tle jest nati magical oraz daniel dani sigma tata magical</p>
+                <p>tutaj wrzucasz cały długi blok tekstu o zamyśle, historii i o tym dlaczego taka nazwa. w tym minimalistycznym układzie, ten tekst będzie brzmiał jak wyciągnięty prosto z notatnika artysty.</p>
+                <p>skupiam się na surowych brzmieniach, ciężkiej stopie i industrialnych teksturach, które rezonują z miejską tkanką. nie ma tu miejsca na przypadkowe dźwięki – to matematyka połączona z czystą adrenaliną.</p>
+                <p>to nie są dopieszczone utwory z radia. to zbiór emocji, odrzutów z procesu i szkiców, które tworzyły główny trzon tego projektu.</p>
+            </div>
+
+            <!-- SEKCJA DEMO AUDIO -->
+            <div class="demos-section liquid-glass reveal">
+                <h3>[ archive: demo rejects ]</h3>
+                
+      
+
+                <div class="track snappy" data-audio="sigma.mp3">
+                    <div class="track-info">
+                        <span class="track-name">tomek olejnik sigma</span>
+                        <span class="track-tag">bpm: 67 // status: zcwelone</span>
+                    </div>
+                    <button class="play-btn">
+                        <svg class="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        <svg class="icon-pause" viewBox="0 0 24 24" style="display: none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                    </button>
+                </div>
+
+                <div class="track snappy" data-audio="twr.mp3">
+                    <div class="track-info">
+                        <span class="track-name">pale bongo jak murzyni w kongo</span>
+                        <span class="track-tag">bpm: 69 // notes: twr boss</span>
+                    </div>
+                    <button class="play-btn">
+                        <svg class="icon-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        <svg class="icon-pause" viewBox="0 0 24 24" style="display: none;"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // LOGIKA ODTWARZACZA AUDIO
+        document.addEventListener('DOMContentLoaded', () => {
+            const tracks = document.querySelectorAll('.track');
+            let currentAudio = null;
+            let currentBtn = null;
+
+            tracks.forEach(track => {
+                const btn = track.querySelector('.play-btn');
+                const iconPlay = btn.querySelector('.icon-play');
+                const iconPause = btn.querySelector('.icon-pause');
+                
+                const audioSrc = track.getAttribute('data-audio');
+                const audio = new Audio(audioSrc);
+                
+                audio.addEventListener('ended', () => {
+                    iconPause.style.display = 'none';
+                    iconPlay.style.display = 'block';
+                });
+
+                btn.addEventListener('click', () => {
+                    if(currentAudio && currentAudio !== audio) {
+                        currentAudio.pause();
+                        currentAudio.currentTime = 0; 
+                        currentBtn.querySelector('.icon-pause').style.display = 'none';
+                        currentBtn.querySelector('.icon-play').style.display = 'block';
+                    }
+
+                    if(audio.paused) {
+                        audio.play();
+                        iconPlay.style.display = 'none';
+                        iconPause.style.display = 'block';
+                        currentAudio = audio;
+                        currentBtn = btn;
+                    } else {
+                        audio.pause();
+                        iconPause.style.display = 'none';
+                        iconPlay.style.display = 'block';
+                    }
+                });
+            });
+        });
+
+        // PRELOADER & MATRIX EFFECT
+        document.addEventListener("DOMContentLoaded", () => {
+            const preloader = document.getElementById('preloader');
+            const preloaderText = document.getElementById('preloader-text');
+            
+            const originalText = "accessing archive..."; 
+            const matrixChars = "abcdefghijklmnopqrstuvwxyz0123456789@#$%&*"; 
+            
+            let loaderInterval = setInterval(() => {
+                preloaderText.innerText = originalText.split('').map(c => {
+                    if(c === ' ') return ' ';
+                    return matrixChars[Math.floor(Math.random() * matrixChars.length)];
+                }).join('');
+            }, 50);
+
+            setTimeout(() => {
+                clearInterval(loaderInterval);
+                preloaderText.innerText = originalText; 
+                setTimeout(() => {
+                    preloader.style.opacity = '0';
+                    setTimeout(() => { preloader.style.display = 'none'; }, 400);
+                }, 400);
+            }, 1000);
+        });
+
+        // HOVER TEXT EFFECT (Rozbijanie na słowa)
+        document.addEventListener("DOMContentLoaded", () => {
+            const container = document.getElementById('manifesto-text');
+            function wrapTextNodes(element) {
+                const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, null, false);
+                const nodesToWrap =[];
+                while (walker.nextNode()) nodesToWrap.push(walker.currentNode);
+
+                nodesToWrap.forEach(node => {
+                    if (node.nodeValue.trim() !== '') {
+                        const fragment = document.createDocumentFragment();
+                        const wordsAndSpaces = node.nodeValue.split(/(\s+)/);
+                        
+                        wordsAndSpaces.forEach(str => {
+                            if (/\s+/.test(str)) {
+                                fragment.appendChild(document.createTextNode(str));
+                            } else if (str.trim() !== '') {
+                                const span = document.createElement('span');
+                                span.className = 'hover-word';
+                                span.textContent = str;
+                                fragment.appendChild(span);
+                            }
+                        });
+                        node.parentNode.replaceChild(fragment, node);
+                    }
+                });
+            }
+            container.querySelectorAll('p').forEach(p => wrapTextNodes(p));
+        });
+
+        // CUSTOM CONTEXT MENU LOGIC
+        const contextMenu = document.getElementById('custom-context-menu');
+        document.addEventListener('contextmenu', e => {
+            e.preventDefault();
+            contextMenu.classList.add('show');
+            let x = e.clientX; let y = e.clientY;
+            if (x + contextMenu.offsetWidth > window.innerWidth) x = window.innerWidth - contextMenu.offsetWidth - 10;
+            if (y + contextMenu.offsetHeight > window.innerHeight) y = window.innerHeight - contextMenu.offsetHeight - 10;
+            contextMenu.style.left = `${x}px`; contextMenu.style.top = `${y}px`;
+        });
+        document.addEventListener('click', e => {
+            if(e.button !== 2) contextMenu.classList.remove('show');
+        });
+
+        // PŁYNNE SKROLOWANIE & REVEAL
+        if (window.innerWidth > 768) {
+            const lenis = new Lenis({ duration: 1.2, smooth: true });
+            lenis.on('scroll', reveal);
+            function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+            requestAnimationFrame(raf);
+        } else {
+            window.addEventListener('scroll', reveal);
+        }
+
+        function reveal() {
+            const reveals = document.querySelectorAll(".reveal");
+            for (let i = 0; i < reveals.length; i++) {
+                const windowHeight = window.innerHeight;
+                const elementTop = reveals[i].getBoundingClientRect().top;
+                if (elementTop < windowHeight - 100) reveals[i].classList.add("active");
+            }
+        }
+        reveal();
+
+        // CUSTOM CURSOR
+        if (window.matchMedia("(pointer: fine)").matches && window.innerWidth > 768) {
+            const cursor = document.getElementById('custom-cursor');
+            let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
+            let cursorX = mouseX, cursorY = mouseY;
+            let isSnapped = false, snappedElement = null;
+
+            function animateCursor() {
+                if (!isSnapped) {
+                    cursorX += (mouseX - cursorX) * 0.2;
+                    cursorY += (mouseY - cursorY) * 0.2;
+                    cursor.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0) translate(-50%, -50%)`;
+                    cursor.style.width = '18px';
+                    cursor.style.height = '18px';
+                } else if (snappedElement) {
+                    const rect = snappedElement.getBoundingClientRect();
+                    const targetX = rect.left + rect.width / 2;
+                    const targetY = rect.top + rect.height / 2;
+                    
+                    cursorX += (targetX - cursorX) * 0.4;
+                    cursorY += (targetY - cursorY) * 0.4;
+                    cursor.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0) translate(-50%, -50%)`;
+                    
+                    cursor.style.width = `${rect.width + 12}px`;
+                    cursor.style.height = `${rect.height + 12}px`;
+                }
+                requestAnimationFrame(animateCursor);
+            }
+            animateCursor();
+
+            window.addEventListener('mousemove', (e) => {
+                mouseX = e.clientX; mouseY = e.clientY;
+            });
+
+            document.querySelectorAll('.snappy').forEach(el => {
+                el.addEventListener('mouseenter', () => {
+                    isSnapped = true; snappedElement = el;
+                    cursor.className = 'custom-cursor cursor-snappy';
+                });
+                el.addEventListener('mouseleave', () => {
+                    isSnapped = false; snappedElement = null;
+                    cursor.className = 'custom-cursor cursor-default';
+                });
+            });
+        }
+    </script>
+</body>
+</html>
