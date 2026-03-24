@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>flajuss // infinitial</title>
+    <title>flajuss // official</title>
     
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -11,7 +11,7 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
     
     <!-- Smooth Scrolling -->
     <script src="https://unpkg.com/lenis@latest/dist/lenis.min.js"></script>
@@ -25,70 +25,41 @@
             --font-main: 'Outfit', sans-serif;
             --font-tech: 'Space Mono', monospace;
             
-            /* Apple Liquid Glass Effect */
+            /* Zmniejszone zaokrąglenia dla smuklejszego wyglądu */
             --glass-bg: rgba(255, 255, 255, 0.03);
             --glass-border: 1px solid rgba(255, 255, 255, 0.06);
             --glass-blur: blur(24px) saturate(180%);
-            --radius-lg: 28px;
-            --radius-md: 16px;
+            --radius-lg: 20px;
+            --radius-md: 12px;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
-        /* Ukrycie domyślnego paska przewijania (Firefox, IE) */
         html, body {
             -ms-overflow-style: none; 
             scrollbar-width: none; 
             background-color: var(--bg-color);
             color: var(--text-main);
             font-family: var(--font-main);
-            line-height: 1.6;
+            line-height: 1.5;
             width: 100%;
             overflow-x: hidden;
         }
 
-        /* Ukrycie domyślnego paska przewijania (Chrome, Safari, Opera) */
-        ::-webkit-scrollbar { 
-            display: none; 
-        }
-
-        /* ULEPSZONY, RUCHOMY NOISE (Oddalony i animowany) */
-        body::before {
-            content: "";
-            position: fixed;
-            top: -100%; left: -100%;
-            width: 300%; height: 300%;
-            background-image: url('data:image/svg+xml,%3Csvg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noise"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noise)"/%3E%3C/svg%3E');
-            opacity: 0.035; /* Bardzo subtelny */
-            pointer-events: none;
-            z-index: 9999;
-            animation: grain 6s steps(10) infinite;
-        }
-        @keyframes grain {
-            0%, 100% { transform: translate(0, 0); }
-            10% { transform: translate(-5%, -10%); }
-            20% { transform: translate(-15%, 5%); }
-            30% { transform: translate(7%, -25%); }
-            40% { transform: translate(-5%, 25%); }
-            50% { transform: translate(-15%, 10%); }
-            60% { transform: translate(15%, 0%); }
-            70% { transform: translate(0%, 15%); }
-            80% { transform: translate(3%, 35%); }
-            90% { transform: translate(-10%, 10%); }
-        }
+        ::-webkit-scrollbar { display: none; }
 
         ::selection { background: var(--text-main); color: var(--bg-color); }
 
-        /* PRELOADER Z EFEKTEM MATRIX */
+        /* PRELOADER */
         #preloader {
             position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
             background-color: var(--bg-color); z-index: 999999;
             display: flex; justify-content: center; align-items: center;
             transition: opacity 0.4s ease;
         }
-        .preloader-text { font-family: var(--font-tech); color: var(--accent); font-size: 0.9rem; letter-spacing: 2px; }
+        .preloader-text { font-family: var(--font-tech); color: var(--accent); font-size: 0.75rem; letter-spacing: 2px; }
 
-        /* LIQUID GLASS CLASS */
+        /* LIQUID GLASS */
         .liquid-glass {
             background: var(--glass-bg);
             backdrop-filter: var(--glass-blur);
@@ -100,220 +71,147 @@
 
         /* CUSTOM CONTEXT MENU */
         .custom-context-menu {
-            position: fixed;
-            padding: 8px 0;
-            min-width: 180px;
-            z-index: 1000000;
-            visibility: hidden;
-            opacity: 0;
-            transform: scale(0.95);
+            position: fixed; padding: 6px 0; min-width: 160px; z-index: 1000000;
+            visibility: hidden; opacity: 0; transform: scale(0.95);
             transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s;
-            border-radius: var(--radius-md); /* Mniejsze zaokrąglenie dla menu */
+            border-radius: var(--radius-md); 
         }
-        .custom-context-menu.show {
-            visibility: visible;
-            opacity: 1;
-            transform: scale(1);
-        }
-        .custom-context-menu a {
-            display: block;
-            padding: 10px 22px;
-            color: var(--text-muted);
-            text-decoration: none;
-            font-size: 0.9rem;
-            transition: all 0.2s;
-        }
-        .custom-context-menu a:hover {
-            color: var(--accent);
-            background: rgba(255, 255, 255, 0.04);
-            padding-left: 28px; /* Subtelne wcięcie przy hoverze */
-        }
-        .menu-divider {
-            height: 1px;
-            background: rgba(255, 255, 255, 0.06);
-            margin: 4px 0;
-        }
+        .custom-context-menu.show { visibility: visible; opacity: 1; transform: scale(1); }
+        .custom-context-menu a { display: block; padding: 8px 20px; color: var(--text-muted); text-decoration: none; font-size: 0.8rem; transition: all 0.2s; lowercase; }
+        .custom-context-menu a:hover { color: var(--accent); background: rgba(255, 255, 255, 0.04); padding-left: 24px; }
+        .menu-divider { height: 1px; background: rgba(255, 255, 255, 0.06); margin: 4px 0; }
 
-        /* CUSTOM CURSOR */
+        /* CUSTOM CURSOR (Zmniejszony proporcjonalnie) */
         @media (pointer: fine) {
             body, a, button, .snappy { cursor: none !important; }
-            
             .custom-cursor {
-                position: fixed; top: 0; left: 0;
-                pointer-events: none; z-index: 100000;
+                position: fixed; top: 0; left: 0; pointer-events: none; z-index: 100000;
                 display: flex; justify-content: center; align-items: center;
-                transition: width 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
-                            height 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                transition: width 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), height 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             }
-            
             .custom-cursor::before {
-                content: ""; position: absolute;
-                top: 0; left: 0; right: 0; bottom: 0;
-                border: 1px solid var(--accent);
-                background: transparent;
-                border-radius: 50%; transition: all 0.3s ease;
+                content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+                border: 1px solid var(--accent); background: transparent; border-radius: 50%; transition: all 0.3s ease;
             }
-
-            .cursor-corner {
-                position: absolute; width: 6px; height: 6px; 
-                border: 2px solid var(--accent); 
-                opacity: 0; transition: opacity 0.2s;
-            }
-            .cursor-corner.tl { top: -3px; left: -3px; border-right: none; border-bottom: none; }
-            .cursor-corner.tr { top: -3px; right: -3px; border-left: none; border-bottom: none; }
-            .cursor-corner.bl { bottom: -3px; left: -3px; border-right: none; border-top: none; }
-            .cursor-corner.br { bottom: -3px; right: -3px; border-left: none; border-top: none; }
+            .cursor-corner { position: absolute; width: 4px; height: 4px; border: 1.5px solid var(--accent); opacity: 0; transition: opacity 0.2s; }
+            .cursor-corner.tl { top: -2px; left: -2px; border-right: none; border-bottom: none; }
+            .cursor-corner.tr { top: -2px; right: -2px; border-left: none; border-bottom: none; }
+            .cursor-corner.bl { bottom: -2px; left: -2px; border-right: none; border-top: none; }
+            .cursor-corner.br { bottom: -2px; right: -2px; border-left: none; border-top: none; }
             .cursor-label { position: relative; width: 100%; height: 100%; }
 
-            /* Stan: Snappy (na przyciskach/zdjęciach) - BEZ BLURA */
             .custom-cursor.cursor-snappy::before { opacity: 0; transform: scale(0.5); }
             .custom-cursor.cursor-snappy .cursor-corner { opacity: 1; }
-            .custom-cursor.cursor-snappy { background: rgba(255, 255, 255, 0.05); border-radius: var(--radius-md); }
+            .custom-cursor.cursor-snappy { background: rgba(255, 255, 255, 0.05); border-radius: 8px; }
 
-            /* Stan: Scan (dla sekcji o mnie) */
-            .custom-cursor.cursor-scan::before {
-                border-radius: 0; background: transparent;
-                border: 1px dashed var(--accent);
-                animation: spin 6s linear infinite;
-            }
-            .custom-cursor.cursor-scan .cursor-label::after {
-                content: "[ sys_data ]"; position: absolute;
-                bottom: -25px; left: 50%; transform: translateX(-50%);
-                font-size: 10px; color: var(--accent);
-                white-space: nowrap; font-family: var(--font-tech);
-            }
+            .custom-cursor.cursor-scan::before { border-radius: 0; border: 1px dashed var(--accent); animation: spin 6s linear infinite; }
+            .custom-cursor.cursor-scan .cursor-label::after { content: "[ sys_data ]"; position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: 8px; color: var(--accent); white-space: nowrap; font-family: var(--font-tech); }
 
-            /* Stan: Warning (dla stopki) */
-            .custom-cursor.cursor-warning::before {
-                border-color: #ff3333; background: rgba(255, 51, 51, 0.05);
-                border-radius: 0; transform: rotate(45deg);
-            }
-            .custom-cursor.cursor-warning .cursor-label::after {
-                content: "[ warning ]"; position: absolute;
-                bottom: -25px; left: 50%; transform: translateX(-50%);
-                font-size: 10px; color: #ff3333;
-                white-space: nowrap; font-family: var(--font-tech);
-            }
+            .custom-cursor.cursor-warning::before { border-color: #ff3333; background: rgba(255, 51, 51, 0.05); border-radius: 0; transform: rotate(45deg); }
+            .custom-cursor.cursor-warning .cursor-label::after { content: "[ warning ]"; position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); font-size: 8px; color: #ff3333; white-space: nowrap; font-family: var(--font-tech); }
         }
         @keyframes spin { 100% { transform: rotate(360deg); } }
 
-        /* NAVBAR (Wysrodkowany, bez logo) */
+        /* NAVBAR (Zmniejszony) */
         .nav-wrapper {
-            position: fixed; top: 25px; left: 50%; transform: translateX(-50%);
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
             width: fit-content; max-width: 90vw; z-index: 100; display: flex; justify-content: center;
         }
         .hud-nav {
             display: flex; justify-content: center; align-items: center;
-            padding: 15px 40px; border-radius: 50px; 
-            white-space: nowrap; /* Zapobiega schodzeniu tekstu do drugiego wiersza */
+            padding: 10px 30px; border-radius: 50px; white-space: nowrap;
         }
-        .hud-links { 
-            display: flex; gap: 40px; font-size: 0.9rem; font-weight: 400; 
-        }
+        .hud-links { display: flex; gap: 30px; font-size: 0.75rem; font-weight: 400; }
         .hud-links a { color: var(--text-muted); text-decoration: none; transition: color 0.3s; lowercase; }
         .hud-links a:hover { color: var(--accent); }
 
-        /* HERO & BLOB */
+        /* HERO - Czysty układ z logo na środku i licznikiem na dole */
         .hero {
-            min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center;
-            text-align: center; position: relative; padding: 100px 20px; overflow: hidden;
+            height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; position: relative; overflow: hidden; padding: 0;
         }
-        
-        .header-blob {
-            position: absolute; width: 700px; height: 700px; border-radius: 50%;
-            background: radial-gradient(circle, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 70%);
-            filter: blur(80px); pointer-events: none; z-index: 0;
-            transform: translate(-50%, -50%); opacity: 0; transition: opacity 0.5s ease;
+        .hero-center {
+            display: flex; justify-content: center; align-items: center; flex-grow: 1; width: 100%;
         }
+        .hero-logo-container { width: 100%; max-width: 450px; padding: 0 20px; }
+        .hero-logo-container img { width: 100%; height: auto; display: block; }
 
-        .hero-content { 
-            position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; 
-            transform: translateY(4vh); /* Minimalne przesunięcie w dół dla idealnego balansu z nawigacją */
+        .hero-bottom {
+            position: absolute; bottom: 6vh; display: flex; flex-direction: column; align-items: center; gap: 15px;
         }
         
-        /* LOGO W HERO */
-        .hero-logo-container { width: 100%; max-width: 600px; margin-bottom: 25px; }
-        .hero-logo-container img { width: 100%; height: auto; filter: drop-shadow(0 0 15px rgba(255,255,255,0.1)); display: block; }
-
-        .countdown-wrapper { margin-top: 20px; }
-        .countdown-label { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 5px; lowercase; }
-        .countdown-timer { font-size: clamp(2rem, 4.5vw, 4rem); font-weight: 300; color: var(--accent); font-variant-numeric: tabular-nums; }
+        .countdown-timer { 
+            font-size: clamp(1.2rem, 3vw, 2rem); font-weight: 700; color: var(--accent); 
+            background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 10px 25px; border-radius: 12px; font-variant-numeric: tabular-nums;
+            letter-spacing: 1px;
+        }
         
-        .btn-album {
-            display: inline-block; margin-top: 40px; padding: 16px 36px;
+        .btn-enter {
+            display: inline-block; padding: 12px 28px;
             color: var(--text-main); text-decoration: none; lowercase; font-weight: 400;
-            letter-spacing: 1px; transition: all 0.3s; font-size: 0.95rem;
+            letter-spacing: 1px; transition: all 0.3s; font-size: 0.8rem;
         }
-        .btn-album:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.2); }
+        .btn-enter:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.2); }
 
-        /* SECTIONS */
-        section { padding: 100px 5vw; position: relative; }
-        .section-header { margin-bottom: 25px; } 
-        .section-id { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 5px; font-family: var(--font-tech); }
-        .section-title { font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 700; lowercase; letter-spacing: -1px; }
+        /* SECTIONS (Zmniejszone paddingi i fonty) */
+        section { padding: 80px 5vw; position: relative; }
+        .section-header { margin-bottom: 20px; } 
+        .section-id { font-size: 0.75rem; color: var(--text-muted); margin-bottom: 5px; font-family: var(--font-tech); }
+        .section-title { font-size: clamp(2rem, 4vw, 3rem); font-weight: 700; lowercase; letter-spacing: -1px; }
 
         /* ABOUT ME */
-        .split-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; max-width: 1200px; margin: 0 auto; }
+        .split-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; max-width: 1100px; margin: 0 auto; }
         
-        .bio-container { padding: 40px; }
-        .bio-text { font-size: 1.15rem; color: #b0b0b0; line-height: 1.7; font-weight: 300; }
-        .bio-text p { margin-bottom: 25px; }
+        .bio-container { padding: 30px; }
+        .bio-text { font-size: 0.95rem; color: #b0b0b0; line-height: 1.6; font-weight: 300; }
+        .bio-text p { margin-bottom: 20px; }
+        .bio-text p:last-child { margin-bottom: 0; }
         
         /* Tekst Highlight & Hover */
         .hover-word { transition: color 0.2s ease, text-shadow 0.2s ease; display: inline-block; }
-        .hover-word:hover { color: var(--accent); text-shadow: 0 0 12px rgba(255,255,255,0.4); }
+        .hover-word:hover { color: var(--accent); text-shadow: 0 0 10px rgba(255,255,255,0.3); }
         
         .text-link {
             color: var(--text-main); font-weight: 600; text-decoration: none; 
-            border-bottom: 1px solid rgba(255,255,255,0.2); transition: all 0.3s;
+            border-bottom: 1px solid rgba(255,255,255,0.15); transition: all 0.3s;
             display: inline-block; padding-bottom: 2px;
         }
         .text-link:hover { color: var(--accent); border-bottom-color: var(--accent); text-shadow: 0 0 10px rgba(255,255,255,0.3); }
 
-        /* IG GRID (.PNG format) */
-        .ig-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; padding: 15px; }
-        .ig-item { 
-            position: relative; aspect-ratio: 1/1; overflow: hidden; display: block; 
-            border-radius: var(--radius-md); background: #111;
-        }
-        .ig-item img {
-            width: 100%; height: 100%; object-fit: cover;
-            filter: grayscale(100%) contrast(1.1); transition: transform 0.6s cubic-bezier(0.165, 0.84, 0.44, 1), filter 0.6s;
-        }
+        /* IG GRID */
+        .ig-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 10px; }
+        .ig-item { position: relative; aspect-ratio: 1/1; overflow: hidden; display: block; border-radius: var(--radius-md); background: #111; }
+        .ig-item img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(100%) contrast(1.1); transition: transform 0.6s cubic-bezier(0.165, 0.84, 0.44, 1), filter 0.6s; }
         .ig-item:hover img { transform: scale(1.05); filter: grayscale(0%) contrast(1.1); }
         
         /* FOOTER */
-        footer { padding: 80px 5vw 40px; text-align: center; }
-        .footer-email { font-size: clamp(1.2rem, 3vw, 2rem); font-weight: 300; color: var(--accent); text-decoration: none; margin-bottom: 30px; display: inline-block; lowercase; }
-        .social-links { display: flex; justify-content: center; gap: 30px; margin-bottom: 50px; flex-wrap: wrap; }
-        .social-links a { color: var(--text-muted); text-decoration: none; lowercase; transition: color 0.3s; font-size: 0.95rem; }
+        footer { padding: 60px 5vw 30px; text-align: center; }
+        .footer-email { font-size: clamp(1rem, 2.5vw, 1.5rem); font-weight: 300; color: var(--accent); text-decoration: none; margin-bottom: 25px; display: inline-block; lowercase; }
+        .social-links { display: flex; justify-content: center; gap: 25px; margin-bottom: 40px; flex-wrap: wrap; }
+        .social-links a { color: var(--text-muted); text-decoration: none; lowercase; transition: color 0.3s; font-size: 0.8rem; }
         .social-links a:hover { color: var(--accent); }
         
-        .footer-credit { 
-            color: #444; font-size: 0.8rem; text-decoration: none; font-family: var(--font-tech);
-            letter-spacing: 1px; transition: color 0.3s; display: inline-block;
-        }
+        .footer-credit { color: #444; font-size: 0.7rem; text-decoration: none; font-family: var(--font-tech); letter-spacing: 1px; transition: color 0.3s; display: inline-block; }
         .footer-credit:hover { color: var(--text-muted); }
 
         /* ANIMACJE */
-        .reveal { opacity: 0; transform: translateY(30px); transition: 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        .reveal { opacity: 0; transform: translateY(20px); transition: 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
         .reveal.active { opacity: 1; transform: translateY(0); }
 
         /* RWD */
         @media(max-width: 900px) {
-            .split-layout { grid-template-columns: 1fr; gap: 30px; }
-            .bio-container { padding: 25px; }
-            .header-blob { display: none; }
-            
-            /* Zapobieganie łamaniu się nawigacji */
-            .hud-nav { padding: 12px 25px; }
-            .hud-links { gap: 20px; font-size: 0.8rem; }
+            .split-layout { grid-template-columns: 1fr; gap: 25px; }
+            .bio-container { padding: 20px; }
+            .hud-nav { padding: 10px 20px; }
+            .hud-links { gap: 15px; font-size: 0.7rem; }
+            .hero-logo-container { max-width: 320px; }
         }
-        
         @media(max-width: 480px) {
-            .hud-nav { padding: 12px 20px; }
-            .hud-links { gap: 12px; font-size: 0.7rem; }
-            .hero-logo-container { padding: 0 15px; }
+            .hud-nav { padding: 10px 15px; }
+            .hud-links { gap: 10px; font-size: 0.65rem; }
+            .hero-logo-container { max-width: 250px; padding: 0 10px; }
+            .hero-bottom { bottom: 4vh; }
         }
     </style>
 </head>
@@ -335,8 +233,8 @@
     <div id="custom-context-menu" class="custom-context-menu liquid-glass">
         <a href="https://instagram.com/flajuss" target="_blank" class="snappy">instagram</a>
         <a href="https://soundcloud.com/flajuss" target="_blank" class="snappy">soundcloud</a>
-         <a href="https://open.spotify.com/artist/6nV9O4BAQdR10YcRvAjsin?si=V5Dx_XCxRKW8Lz9vHc2WMA" target="_blank" class="snappy">spotify</a>
-                <a href="https://www.tiktok.com/@flajuss" target="_blank" class="snappy">tiktok</a>
+        <a href="#" target="_blank" class="snappy">spotify</a>
+        <a href="#" target="_blank" class="snappy">tiktok</a>
         <div class="menu-divider"></div>
         <a href="mailto:flajuss.contact@gmail.com" class="snappy">contact</a>
     </div>
@@ -346,30 +244,27 @@
         <nav class="hud-nav liquid-glass">
             <div class="hud-links">
                 <a href="#about" class="snappy">about me</a>
-                <a href="album.html" class="snappy" style="color: var(--accent);">album</a>
+                <a href="comingsoon.html" class="snappy" style="color: var(--accent);">?????</a>
                 <a href="mailto:flajuss.contact@gmail.com" class="snappy">contact</a>
             </div>
         </nav>
     </div>
 
     <main id="main-content">
-        <!-- HERO -->
+        <!-- HERO (Czysty minimalizm: logo środek, licznik dół) -->
         <header class="hero" id="hero-section" data-cursor="cursor-default">
-            <div class="header-blob" id="header-blob"></div>
-
-            <div class="hero-content">
-                <!-- LOGO ZAMIAST TEKSTU -->
+            
+            <div class="hero-center">
                 <div class="hero-logo-container snappy">
                     <img src="logo.svg" alt="flajuss">
                 </div>
-                
-                <div class="countdown-wrapper">
-                    <div class="countdown-label">countdown to album release</div>
-                    <div class="countdown-timer" id="countdown">00:00:00:00</div>
-                </div>
-
-                <a href="album.html" class="btn-album liquid-glass snappy">enter album experience</a>
             </div>
+            
+            <div class="hero-bottom">
+                <div class="countdown-timer" id="countdown">00:00:00:00</div>
+                <a href="comingsoon.html" class="btn-enter liquid-glass snappy">enter ?????</a>
+            </div>
+
         </header>
 
         <!-- ABOUT ME -->
@@ -383,7 +278,7 @@
                     <div class="bio-container liquid-glass">
                         <div class="bio-text" id="bio-text">
                             <p>flajuss is an up-and-coming music producer known for creating energetic tracks across genres like dance, house, and drum and bass.</p>
-                            <p>his music journey gained significant momentum after his remix of <a href="https://www.youtube.com/watch?v=u4M681rvxVE" target="_blank" class="text-link snappy">young leosia's</a> hit track went viral. collaborating with artists like <a href="https://instagram.com/quei_music" target="_blank" class="text-link snappy">quei</a>, <a href="https://instagram.com/emwu_here" target="_blank" class="text-link snappy">emwu</a> & <a href="https://instagram.com/seek.less" target="_blank" class="text-link snappy">seek.less</a>, flajuss has built a reputation for his dynamic sound and ability to bring fresh perspectives to the electronic music landscape.</p>
+                            <p>his music journey gained significant momentum after his remix of <a href="https://instagram.com/youngleosia" target="_blank" class="text-link snappy">young leosia's</a> hit track went viral. collaborating with artists like <a href="https://instagram.com/quei" target="_blank" class="text-link snappy">quei</a>, <a href="https://instagram.com/emwu" target="_blank" class="text-link snappy">emwu</a> & <a href="https://instagram.com/seek.less" target="_blank" class="text-link snappy">seek.less</a>, flajuss has built a reputation for his dynamic sound and ability to bring fresh perspectives to the electronic music landscape.</p>
                             <p>focused on unconventional sounds, heavy drops, and creating a pure connection between the music and the listener's lifestyle.</p>
                         </div>
                     </div>
@@ -414,8 +309,8 @@
             <div class="social-links">
                 <a href="https://instagram.com/flajuss" target="_blank" class="snappy">instagram</a>
                 <a href="https://soundcloud.com/flajuss" target="_blank" class="snappy">soundcloud</a>
-                <a href="https://open.spotify.com/artist/6nV9O4BAQdR10YcRvAjsin?si=V5Dx_XCxRKW8Lz9vHc2WMA" target="_blank" class="snappy">spotify</a>
-                <a href="https://www.tiktok.com/@flajuss" target="_blank" class="snappy">tiktok</a>
+                <a href="#" target="_blank" class="snappy">spotify</a>
+                <a href="#" target="_blank" class="snappy">tiktok</a>
             </div>
             
             <div>
@@ -425,7 +320,7 @@
     </main>
 
     <script>
-        // PRELOADER & MATRIX EFFECT
+        // PRELOADER
         document.addEventListener("DOMContentLoaded", () => {
             const preloader = document.getElementById('preloader');
             const preloaderText = document.getElementById('preloader-text');
@@ -510,14 +405,10 @@
         
         document.addEventListener('contextmenu', e => {
             e.preventDefault();
-            
-            // Otwórz menu by pobrać jego wymiary do kalkulacji
             contextMenu.classList.add('show');
-            
             let x = e.clientX;
             let y = e.clientY;
             
-            // Zabezpieczenie przed wyjściem za ekran po prawej i dole
             if (x + contextMenu.offsetWidth > window.innerWidth) {
                 x = window.innerWidth - contextMenu.offsetWidth - 10;
             }
@@ -530,7 +421,6 @@
         });
 
         document.addEventListener('click', e => {
-            // Ukrywa przy lewym kliknięciu gdziekolwiek na ekranie
             if(e.button !== 2) {
                 contextMenu.classList.remove('show');
             }
@@ -555,23 +445,6 @@
             if (distance < 0) countdownEl.innerText = "released";
         }, 1000);
 
-        // BLOB FOLLOWER
-        const heroSection = document.getElementById('hero-section');
-        const headerBlob = document.getElementById('header-blob');
-
-        heroSection.addEventListener('mousemove', (e) => {
-            const rect = heroSection.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            headerBlob.style.left = `${x}px`;
-            headerBlob.style.top = `${y}px`;
-            headerBlob.style.opacity = '1';
-        });
-
-        heroSection.addEventListener('mouseleave', () => {
-            headerBlob.style.opacity = '0';
-        });
-
         // PŁYNNE SKROLOWANIE & REVEAL
         if (window.innerWidth > 768) {
             const lenis = new Lenis({ duration: 1.2, smooth: true });
@@ -592,7 +465,7 @@
         }
         reveal();
 
-        // CUSTOM CURSOR Z LOGIKĄ SEKCJI
+        // CUSTOM CURSOR
         if (window.matchMedia("(pointer: fine)").matches && window.innerWidth > 768) {
             const cursor = document.getElementById('custom-cursor');
             let mouseX = window.innerWidth / 2, mouseY = window.innerHeight / 2;
@@ -605,8 +478,8 @@
                     cursorX += (mouseX - cursorX) * 0.2;
                     cursorY += (mouseY - cursorY) * 0.2;
                     cursor.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0) translate(-50%, -50%)`;
-                    cursor.style.width = '18px';
-                    cursor.style.height = '18px';
+                    cursor.style.width = '14px'; /* Zmniejszone */
+                    cursor.style.height = '14px';
                 } else if (snappedElement) {
                     const rect = snappedElement.getBoundingClientRect();
                     const targetX = rect.left + rect.width / 2;
@@ -616,8 +489,8 @@
                     cursorY += (targetY - cursorY) * 0.4;
                     cursor.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0) translate(-50%, -50%)`;
                     
-                    cursor.style.width = `${rect.width + 12}px`;
-                    cursor.style.height = `${rect.height + 12}px`;
+                    cursor.style.width = `${rect.width + 10}px`; /* Zmniejszone */
+                    cursor.style.height = `${rect.height + 10}px`;
                 }
                 requestAnimationFrame(animateCursor);
             }
